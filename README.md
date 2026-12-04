@@ -70,7 +70,11 @@ The dataset contains the following variables:
 
 The ultimate objective is to demonstrate the practical application of statistical methods to insurance data, identify meaningful patterns and relationships, evaluate predictive models, and communicate findings from an actuarial and risk analytics perspective.
 
-## 7. Project Status
+## 7.Preliminary observations: Extreme values
+**Two observations were identified during the initial data inspection:**
+- **1. Highest charges:** A 44-year-old male smoker from the Western Cape recorded approximately 4.77 million in charges, with five claims.
+- **2. Highest claim count:** An 85-year-old female non-smoker from Gauteng recorded 62 claims, with charges of approximately 998,573.
+## 8. Project Status
 
 **Status:** In Development
 
