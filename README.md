@@ -74,7 +74,18 @@ The ultimate objective is to demonstrate the practical application of statistica
 **Two observations were identified during the initial data inspection:**
 - **1. Highest charges:** A 44-year-old male smoker from the Western Cape recorded approximately 4.77 million in charges, with five claims.
 - **2. Highest claim count:** An 85-year-old female non-smoker from Gauteng recorded 62 claims, with charges of approximately 998,573.
-## 8. Project Status
+## 8. Areas of Investigation
+
+**During the initial data exploration, particular attention will be given to:**
+
+- **Extreme claim costs:** Investigating whether insurance plan type and other policyholder characteristics are associated with unusually high charges.
+- **High claim frequency:** Exploring the relationship between claim frequency, age and policy exposure.
+- **Exposure-adjusted frequency:** Assessing whether differences in the time insured help explain variations in observed claim counts.
+- **Potential anomalies:** Identifying unusual observations and investigating their validity before deciding whether data treatment is necessary.
+
+These investigations will help guide the selection of appropriate statistical models for claim frequency and claim costs.
+
+## 9. Project Status
 
 **Status:** In Development
 
