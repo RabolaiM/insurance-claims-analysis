@@ -69,8 +69,12 @@ The dataset contains the following variables:
 ## 6. Project Objectives
 
 The ultimate objective is to demonstrate the practical application of statistical methods to insurance data, identify meaningful patterns and relationships, evaluate predictive models, and communicate findings from an actuarial and risk analytics perspective.
+## 7. Descriptive Statistics
+The numerical descriptive statistics indicate that policyholders have a mean age of 45.94 years and a mean BMI of 27.69. ClaimCount has a mean of 2 and a median of 1, suggesting that the distribution may be influenced by policyholders with relatively high claim counts. Similarly, Charges has a mean of 42,005 compared with a median of 11,470, suggesting substantial variation in claim costs and a potentially right-skewed distribution. Exposure has a mean of 0.91, with most policyholders having an exposure of 1.
 
-## 7.Preliminary observations: Extreme values
+The categorical distributions show that females account for 52.04% of policyholders, while smokers represent 21.52%. Gauteng has the largest geographical representation at 37.89%. Standard is the most common insurance plan, accounting for 47.72% of policyholders.
+
+## 8.Preliminary observations: Extreme values
 **Two observations were identified during the initial data inspection:**
 - **1. Highest charges:** A 44-year-old male smoker from the Western Cape recorded approximately 4.77 million in charges, with five claims. One possible explanation is the type of insurance plan held, as differences in coverage and benefits may contribute to variations in total charges.
 - **2. Highest claim count:** An 85-year-old female non-smoker from Gauteng recorded 62 claims, with charges of approximately 998,573. Possible explanations could include age-related risk factors and accumulated claims over a longer insurance period. However, age alone does not establish policy duration, making the exposure variable important for further investigation.
