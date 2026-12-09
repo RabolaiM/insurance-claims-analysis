@@ -92,7 +92,10 @@ The dashboard provides an overview of the insurance portfolio through:
 - **Plan Risk Analysis:** Comparison of insurance plans based on pure premium.
 
 The dashboard demonstrates how statistical analysis can be translated into visual insights to support insurance risk assessment and decision-making.
+## Outlier Investigation: Sensitivity Analysis
+A sensitivity analysis was conducted to assess the influence of two previously flagged observations on the Pearson correlation between Charges and ClaimCount. The Pearson correlation using the complete dataset was 0.6041. After temporarily excluding the two flagged observations, the correlation increased to 0.6133. The difference of approximately 0.0092 indicates that the two observations have limited combined influence on the overall linear association between the variables. Based on these findings, both observations were retained for the subsequent analysis. No evidence currently establishes that these records are invalid or erroneous. Their retention also avoids unnecessarily excluding potentially genuine high-risk insurance outcomes.
 
+Further model-specific influence diagnostics may be conducted during predictive modelling.
 ## 10. Project Status
 
 **Status:** In Development
