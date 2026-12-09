@@ -96,6 +96,160 @@ The dashboard demonstrates how statistical analysis can be translated into visua
 A sensitivity analysis was conducted to assess the influence of two previously flagged observations on the Pearson correlation between Charges and ClaimCount. The Pearson correlation using the complete dataset was 0.6041. After temporarily excluding the two flagged observations, the correlation increased to 0.6133. The difference of approximately 0.0092 indicates that the two observations have limited combined influence on the overall linear association between the variables. Based on these findings, both observations were retained for the subsequent analysis. No evidence currently establishes that these records are invalid or erroneous. Their retention also avoids unnecessarily excluding potentially genuine high-risk insurance outcomes.
 
 Further model-specific influence diagnostics may be conducted during predictive modelling.
+## Fitted Models: Claim Frequency and Claim Amounts
+
+This stage of the analysis focuses on modelling insurance claim frequency and claim amounts using Generalised Linear Models (GLMs). Three model specifications were considered: Poisson regression, Negative Binomial regression and Gamma regression with a log link.
+
+The models were fitted using the complete dataset. A sensitivity analysis was also conducted by excluding two previously flagged extreme observations to assess whether they materially influenced the estimated model coefficients.
+
+### 1. Claim Frequency Modelling
+
+Claim frequency was modelled using `ClaimCount` as the response variable. The explanatory variables included:
+
+- Age
+- Sex
+- BMI
+- Smoking status
+- Province
+- Insurance plan
+- Number of children
+
+An exposure offset was included to account for differences in policy exposure.
+
+**Poisson Regression**
+
+The Poisson model was fitted as the initial claim frequency model. Its Pearson dispersion statistic was approximately **1.638**, indicating overdispersion in the observed claim counts.
+
+This suggests that the standard Poisson assumption of equal conditional mean and variance may not adequately represent the variability in the data.
+
+**Negative Binomial Regression**
+
+A Negative Binomial model was subsequently fitted to account for the observed overdispersion.
+
+The estimated dispersion parameter (theta) was approximately **3.20**, supporting the use of a model that allows for additional variation in claim frequency.
+
+The Negative Binomial model also achieved a lower AIC than the Poisson model, indicating a better relative fit among the two candidate frequency models.
+
+| Frequency model | AIC |
+|---|---:|
+| Poisson | 332,526.3 |
+| Negative Binomial | 313,818.3 |
+
+Based on these initial results, the Negative Binomial model is the preferred candidate for modelling claim frequency.
+
+**Observed and fitted mean claim frequency**
+
+The observed mean claim count was approximately **2.0001**.
+
+The fitted mean claim counts were:
+
+- Poisson: 2.0001
+- Negative Binomial: 1.9946
+
+Both models reproduce the overall average claim frequency reasonably closely. However, matching the overall mean alone does not establish that a model adequately captures the full distribution of claim counts.
+
+### 2. Claim Amount Modelling
+
+A Gamma GLM with a log link was fitted to investigate the relationship between insurance charges and the explanatory variables.
+
+The response variable was `Charges`, with `ClaimCount`, Age, Sex, BMI, Smoking status, Province, Insurance plan, Children and Exposure included as explanatory variables.
+
+Since the Gamma distribution requires strictly positive response values, observations with zero charges were excluded from this model.
+
+Of the 100,000 observations:
+
+- Positive charges: 62,622
+- Zero charges: 37,378
+
+Consequently, this model estimates relationships with claim amounts **conditional on positive charges**. It does not model the probability of a policyholder having zero charges.
+
+The fitted Gamma model produced an AIC of approximately **1,488,349** and a dispersion parameter of approximately **1.519**.
+
+The estimated coefficient for `ClaimCount` was approximately **0.2208**, indicating a positive association between claim frequency and expected charges, conditional on the other variables in the model.
+
+The model also identified positive associations between charges and variables such as Age, BMI and Smoking status. These are model-based associations and should not be interpreted as causal effects.
+
+### 3. Sensitivity Analysis
+
+To investigate the influence of the two flagged observations, all three model specifications were refitted after excluding those records.
+
+The resulting coefficient estimates were very similar to those obtained from the complete dataset.
+
+For example:
+
+| Model coefficient | Complete dataset | Sensitivity dataset |
+|---|---:|---:|
+| Poisson: Age | 0.025737 | 0.025687 |
+| Negative Binomial: Age | 0.024541 | 0.024520 |
+| Gamma: ClaimCount | 0.220819 | 0.220772 |
+| Gamma: Age | 0.009981 | 0.009970 |
+
+These small differences suggest that the two flagged observations have limited influence on the estimated coefficients considered.
+
+The complete dataset was therefore retained as the primary dataset, while the reduced dataset was used for sensitivity analysis.
+
+### 4. Initial Modelling Conclusions
+
+The initial modelling results indicate that:
+
+1. The Poisson model exhibits overdispersion, suggesting that its variance assumptions may be inadequate for the observed claim frequency.
+2. The Negative Binomial model provides a better initial fit than the Poisson model based on AIC.
+3. The Gamma GLM provides an initial framework for modelling positive insurance charges.
+4. Excluding the two flagged observations produces very similar coefficient estimates, supporting the decision to retain them in the primary analysis.
+### Frequency Model Diagnostics
+Simulation-based residual diagnostics were conducted using the DHARMa package to assess the distributional fit of the Poisson and Negative Binomial frequency models.
+
+#### Poisson model
+
+The Poisson model showed substantial evidence of inadequate distributional fit. The uniformity test was significant (p < 0.001), while the dispersion statistic was 2.3249 (p < 0.001), indicating considerable overdispersion. The outlier test also identified substantially more extreme residuals than expected (1,555 observed compared with approximately 200 expected).
+
+#### Negative Binomial model
+
+The Negative Binomial model showed a considerable improvement. Its residual uniformity test was not significant (p = 0.6024), suggesting no detectable departure from the expected uniform residual distribution. The dispersion statistic decreased to 1.0355, although the test remained statistically significant (p = 0.002). The outlier test identified 241 extreme residuals compared with approximately 200 expected (p = 0.0046).
+
+#### Interpretation
+
+The findings support the Negative Binomial distribution over the Poisson distribution for modelling claim frequency. Although the Negative Binomial model substantially reduced the dispersion and number of extreme residuals, some evidence of residual lack of fit remained.
+
+The outlier test used DHARMa's default binomial approach. Its results should therefore be interpreted cautiously for integer-valued count data.
+#### Poisson diagnostics
+<img width="978" height="596" alt="image" src="https://github.com/user-attachments/assets/546abe5c-f4f6-46e3-9a4e-4ce8680ec38b" />
+The diagnostic plots reveal substantial departures from the expected residual behaviour, supporting the evidence of overdispersion identified during initial model assessment.
+
+#### Negative Binomial diagnostics
+<img width="979" height="598" alt="image" src="https://github.com/user-attachments/assets/de20f19b-371f-442e-9dcc-e145b02e5d91" />
+The Negative Binomial model demonstrates improved residual behaviour compared with Poisson, although some evidence of residual dispersion and extreme observations remains.
+
+#### Gamma Diagnostics
+<img width="1010" height="595" alt="image" src="https://github.com/user-attachments/assets/1d2a45b7-31ca-4698-8a75-3ed38c4b1c8a" />
+The DHARMa diagnostic plots revealed substantial departures from the expected residual behaviour. The Q-Q plot showed a pronounced deviation from the expected 45-degree reference line, particularly across the middle portion of the residual distribution. The residual-versus-predicted plot also displayed a systematic pattern rather than the expected random scatter.
+
+These patterns suggest that the Gamma model does not adequately capture the distributional characteristics of positive policyholder charges. Consequently, its current specification requires further investigation before it can be considered suitable for predictive use.
+
+#### Investigating Nonlinear Relationships
+<img width="1009" height="589" alt="image" src="https://github.com/user-attachments/assets/366a7741-3ea7-47b6-b86b-c8ffa356c710" />
+Exploratory plots of Charges against Age, BMI and ClaimCount revealed a strong concentration of observations at lower charge values, with a smaller number of observations extending considerably higher.
+
+The plots highlighted the highly skewed nature of policyholder charges and suggested that simple linear relationships may not adequately capture the underlying patterns.
+
+These observations motivated further investigation using Generalized Additive Models (GAMs), which allow nonlinear effects of continuous predictors to be modelled through smooth functions.
+
+The GAM approach will be evaluated to determine whether greater flexibility improves model fit and predictive performance.
+
+### 5. Limitations and Further Work
+
+These results represent an initial modelling stage. Further investigation is required before drawing final conclusions about model adequacy and predictive performance.
+
+The next steps include:
+
+- Residual analysis and model diagnostics.
+- Assessing the distributional fit of the frequency models.
+- Evaluating Gamma model assumptions and residual dispersion.
+- Investigating the large proportion of policies with zero charges, potentially using a two-part modelling approach.
+- Comparing predictive performance using an appropriate validation dataset.
+
+**Note:** The exposure offset assumes that `Exposure` represents an appropriate measure of time at risk. This assumption should be verified against the dataset documentation.
+:::
 ## 10. Project Status
 
 **Status:** In Development
