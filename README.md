@@ -79,7 +79,21 @@ The categorical distributions show that females account for 52.04% of policyhold
 - **1. Highest charges:** A 44-year-old male smoker from the Western Cape recorded approximately 4.77 million in charges, with five claims. One possible explanation is the type of insurance plan held, as differences in coverage and benefits may contribute to variations in total charges.
 - **2. Highest claim count:** An 85-year-old female non-smoker from Gauteng recorded 62 claims, with charges of approximately 998,573. Possible explanations could include age-related risk factors and accumulated claims over a longer insurance period. However, age alone does not establish policy duration, making the exposure variable important for further investigation.
 
-## 9. Project Status
+## 9. Understanding of insurance portfolio
+<img width="1329" height="586" alt="image" src="https://github.com/user-attachments/assets/fa9c4993-2d7c-4d79-b7e0-cb31667e84d4" />
+To complement the statistical analysis, I developed an interactive dashboard using Tableau to communicate key findings from the insurance claims dataset.
+
+The dashboard provides an overview of the insurance portfolio through:
+
+- **Key Performance Indicators (KPIs):** Total exposure, charges, claim frequency and pure premium.
+- **Geographical Risk Analysis:** A map showing the distribution of insurance exposure across provinces.
+- **Risk Matrix:** A comparison of claim frequency and claim severity across insurance plans.
+- **Demographic Analysis:** Comparison of pure premiums across age groups and sex.
+- **Plan Risk Analysis:** Comparison of insurance plans based on pure premium.
+
+The dashboard demonstrates how statistical analysis can be translated into visual insights to support insurance risk assessment and decision-making.
+
+## 10. Project Status
 
 **Status:** In Development
 
