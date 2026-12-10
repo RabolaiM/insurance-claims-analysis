@@ -245,6 +245,56 @@ This suggests that the Gamma GLM struggles to adequately capture certain high-co
 Alternative approaches were also investigated, including lognormal regression on positive charges and a Tweedie Generalized Additive Model (GAM) fitted to the full dataset. However, these models also exhibited unsatisfactory residual diagnostic patterns, suggesting that the challenges extend beyond the choice of a single response distribution.
 
 **Conclusion:** The results indicate that modelling policyholder charges is more challenging than modelling claim frequency. Further investigation is required into the underlying data structure, predictor relationships and distributional assumptions before selecting an appropriate final model.
+### Boxplot Analysis and Motivation for Two-Part Modelling
+<img width="984" height="552" alt="image" src="https://github.com/user-attachments/assets/f4a0e39d-6fee-4200-80b5-9fe75e550f71" />
+
+**What we did**
+
+A boxplot was used to examine the distribution of policyholder charges and identify observations that were unusually large relative to the central distribution. The plot provided a visual summary of the median, interquartile range, upper whisker and potential extreme observations.
+
+**What we learned**
+
+The boxplot highlighted the substantial right-skewness of the Charges variable. Most observations were concentrated within a comparatively lower range, while a smaller number of policyholders had considerably higher charges.
+
+These observations were consistent with our earlier exploratory analysis and influential-observation investigation. In particular, the Gamma regression analysis identified a small number of high-charge observations with relatively large Cook's distances and positive deviance residuals, indicating that the model substantially underpredicted their charges.
+
+Importantly, observations beyond the boxplot whiskers are not necessarily data errors. They may represent genuine high-cost policyholders and should not be removed without supporting evidence.
+
+**Motivation for Two-Part Modelling**
+
+Further examination of the Charges variable revealed that approximately 37.38% of policyholders had zero charges, while the remaining 62.62% had positive charges.
+
+This presented an additional modelling challenge because the Gamma distribution is defined for strictly positive response values and cannot directly accommodate zero observations.
+
+Rather than excluding all zero-charge observations and relying exclusively on a model for positive charges, we decided to consider a two-part modelling approach.
+
+The approach separates the modelling problem into two components:
+
+1. **Probability of positive charges:** A logistic regression model is used to estimate the probability that a policyholder has positive charges, based on their characteristics.
+2. **Amount of positive charges:** A Gamma GLM with a log link is used to model the expected amount of charges, conditional on charges being positive.
+
+Combining these two components allows us to estimate expected charges across the entire policyholder population while accounting for both zero and positive observations.
+
+This approach also recognises that the factors associated with whether a policyholder incurs positive charges may differ from those associated with the amount of charges incurred.
+
+#### Probability of positive charges diagnostics
+<img width="969" height="561" alt="image" src="https://github.com/user-attachments/assets/31da3b8c-2509-4eea-9bd3-7b7961a5ae96" />
+The logistic regression model was evaluated using simulation-based residual diagnostics with 500 simulations in DHARMa. The uniformity, dispersion and outlier tests returned p-values above 0.05, indicating no statistically significant evidence of non-uniformity, overdispersion or an excess of outliers. These results suggest that the model provides an acceptable fit in terms of the diagnostic properties examined, although further evaluation of predictive performance and calibration is still necessary.
+
+#### Probability of Amount of positive charges
+<img width="990" height="550" alt="image" src="https://github.com/user-attachments/assets/f6400a3a-2fa8-4ed5-b695-7379d07e0fd7" />
+
+The DHARMa diagnostic plots show some deviations from the expected residual behaviour, although these departures are not particularly pronounced. The QQ plot displays relatively small deviations around the middle of the distribution, while the residual-versus-predicted plot exhibits a noticeable mountain-shaped pattern, with deviations of approximately 0.125. This suggests that some systematic structure remains unexplained by the Gamma model. Although the model captures certain aspects of the positive-charge distribution, its diagnostic results indicate that further improvements may be necessary.
+
+<img width="989" height="565" alt="image" src="https://github.com/user-attachments/assets/2976a4f3-7724-4e6f-b9c1-487eb78cee4b" />
+
+**Further Research**
+
+Although the two-part approach addresses the presence of zero observations, the substantial right-skewness and exceptionally large charges remain important considerations.
+
+The upper tail of the Charges distribution may require further investigation using specialised extreme value distributions, such as the Generalised Pareto Distribution (GPD).
+
+However, a detailed extreme value analysis is reserved for future research. The current project focuses on developing and evaluating the two components of the charge-modelling framework.
 
 ### 5. Limitations and Further Work
 
