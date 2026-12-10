@@ -236,6 +236,16 @@ These observations motivated further investigation using Generalized Additive Mo
 
 The GAM approach will be evaluated to determine whether greater flexibility improves model fit and predictive performance.
 
+#### Investigation of Influential Observations
+<img width="1016" height="605" alt="image" src="https://github.com/user-attachments/assets/8db79274-2f3c-419d-afac-51083ad25fbb" />
+The plot shows the deviance residuals of the ten most influential observations identified using Cook's distance in the Gamma GLM. All ten observations have large positive deviance residuals, indicating that the model substantially underpredicts their observed charges.
+
+This suggests that the Gamma GLM struggles to adequately capture certain high-cost policyholders and may not fully represent the upper-tail behaviour of the charges distribution. Although these observations contribute to the model's lack of fit, they were retained because there was insufficient evidence to classify them as erroneous data points.
+
+Alternative approaches were also investigated, including lognormal regression on positive charges and a Tweedie Generalized Additive Model (GAM) fitted to the full dataset. However, these models also exhibited unsatisfactory residual diagnostic patterns, suggesting that the challenges extend beyond the choice of a single response distribution.
+
+**Conclusion:** The results indicate that modelling policyholder charges is more challenging than modelling claim frequency. Further investigation is required into the underlying data structure, predictor relationships and distributional assumptions before selecting an appropriate final model.
+
 ### 5. Limitations and Further Work
 
 These results represent an initial modelling stage. Further investigation is required before drawing final conclusions about model adequacy and predictive performance.
