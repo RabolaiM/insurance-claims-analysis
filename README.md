@@ -12,22 +12,25 @@ The study focuses on two key aspects of insurance claims experience: **claim fre
 
 For claim frequency, a Negative Binomial regression model is developed to account for overdispersion in the claim count data. Policy exposure is incorporated through an offset term to account for differences in the period each policy is exposed to the risk of generating claims.
 
-For aggregate claim costs, a two-part modelling framework is investigated to account for the substantial proportion of policies with zero charges. The first component uses logistic regression to estimate the probability of a policy generating positive aggregate claims, while the second uses a Gamma regression model to estimate expected aggregate charges conditional on positive charges. The two components are combined to obtain the unconditional expected aggregate charges at policy level.
+For aggregate claim costs, a two-part modelling framework is investigated to account for the substantial proportion of policies with zero charges. The first component uses logistic regression to estimate the probability of a policy generating positive aggregate claims, while the second uses a Tweedie GAM (Generalized Additive Model) to estimate expected aggregate charges conditional on positive charges. The two components are combined to obtain the unconditional expected aggregate charges at policy level.
 
 Model development is supported by statistical diagnostics, model validation and predictive performance assessment. The project also discusses the assumptions, limitations and actuarial relevance of the modelling approaches.
 
 ##  Research Questions
+
 1. What are the distributional characteristics of claim frequency and aggregate claim costs?
 2. Which policyholder characteristics are associated with claim frequency and aggregate claim costs?
 3. How well does Negative Binomial regression model claim frequency after accounting for exposure?
 4. How effectively can a two-part Tweedie GAM model aggregate claim costs?
 
 ## Research Objectives
+
 1. Explore the distributions of claim counts and aggregate claim costs.
 2. Investigate the relationships between policyholder characteristics and claims experience.
 3. Develop and assess a Negative Binomial regression model for claim frequency, incorporating exposure as an offset.
-4. Develop and evaluate a two-part logistic–Gamma model for aggregate claim costs.
+4. Develop and evaluate a two-part Tweedie GAM for aggregate claim costs.
 5. Assess model adequacy and predictive performance using diagnostic tests and cross-validation.
+   
 ## Dataset Description and Data Source
 
 The project uses the **Health Insurance Actuarial Playground** dataset, a synthetic South African health insurance portfolio created by Sbusiso Mdingi and made available on Kaggle.
@@ -110,7 +113,9 @@ These observations were flagged because their values were unusually high relativ
 ## Exploratory Data Analysis
 
 ### Claim Frequency Distribution
+
 <img width="1320" height="679" alt="image" src="https://github.com/user-attachments/assets/fb2f031d-2f1b-4bd8-8f42-0beaa9a753e3" />
+
 The histogram shows that claim counts are concentrated at relatively low values, with most policies recording only a small number of claims. The distribution is positively skewed (right-skewed), with a long upper tail extending towards higher claim counts.
 
 The boxplot further highlights the presence of unusually high claim counts. These extreme observations lie considerably above the central distribution and indicate substantial variation in the number of claims recorded across policies.
@@ -118,7 +123,9 @@ The boxplot further highlights the presence of unusually high claim counts. Thes
 Together, these plots suggest that claim frequency is not symmetrically distributed. The concentration of observations at lower counts, combined with the presence of high claim counts, provides an initial indication that a model capable of accommodating overdispersion may be appropriate.
 
 ### Aggregate Claim Charges Distribution
+
 <img width="1335" height="683" alt="image" src="https://github.com/user-attachments/assets/b59736fb-74b8-4bc6-8973-a0ffd21bdd62" />
+
 The histogram of aggregate claim charges also shows a strongly right-skewed distribution. Most policies have relatively low aggregate charges, while a small number of policies have substantially higher costs, producing a long upper tail.
 
 An important feature of this distribution is the presence of zero charges. Approximately 37.38% of policies have zero aggregate charges, meaning that no positive claim costs were recorded for these policies during the observed exposure period.
@@ -128,6 +135,8 @@ The boxplot reinforces the presence of extreme observations, with several polici
 The large proportion of zero charges and the strong right skewness are important considerations when selecting an appropriate modelling framework for aggregate claim costs.
 
 ## Interactive Tableau Dashboard
+
+https://public.tableau.com/app/profile/rabolai.motinyane/viz/InsuranceAnalysis_17968282441020/Dashboard1
 
 <img width="1329" height="586" alt="image" src="https://github.com/user-attachments/assets/fa9c4993-2d7c-4d79-b7e0-cb31667e84d4" />
 
@@ -270,6 +279,7 @@ Most observations are concentrated at relatively low claim counts. However, the 
 
 This indicates that while the model captures the general claim frequency patterns, its predictions are less accurate for policies with unusually high claim counts.
 ### Probability of positive charges(logistic regression)
+
 **Model Results**
 A logistic regression model was fitted to estimate the probability of a policy recording positive aggregate charges. The response variable was defined as a binary indicator, distinguishing policies with positive charges from those with zero charges.
 
@@ -280,14 +290,17 @@ Differences were also observed across geographical regions and insurance plans. 
 The model provides the first component of the two-part framework by estimating the probability of positive aggregate charges for each policy.
 
 **Diagnostics**
+
 <img width="1304" height="594" alt="image" src="https://github.com/user-attachments/assets/4140ac3e-7d26-49b4-9464-22abe80d7d94" />
 
 The logistic regression model was assessed using simulation-based residual diagnostics in DHARMa. The quantile residual plot shows that the observed residuals closely follow the expected 45-degree reference line. The residuals also appear approximately uniformly distributed, suggesting no substantial departure from the expected residual distribution.
 
 Overall, the diagnostic results indicate that the logistic regression model provides a reasonable fit to the data.
+
 ### Tweedie Generalized Additive Model: Positive Aggregate Charges
 
 **Model Results**
+
 A Tweedie Generalized Additive Model (GAM) was fitted to the 62,622 policies with positive aggregate charges. The model uses a log link and incorporates smooth terms for Age, BMI and ClaimCount to allow for potentially nonlinear relationships with aggregate charges. The remaining explanatory variables were included as parametric terms.
 
 The model explained approximately 38.8% of the deviance, with an adjusted R-squared of 0.354.
@@ -399,3 +412,16 @@ This project has several limitations that should be considered when interpreting
 ### Further Work
 
 Future work could investigate alternative severity distributions, improved treatment of extreme claims, alternative smooth specifications and additional predictive modelling approaches. Validation using real insurance portfolio data would also help assess the practical applicability of the findings.
+## References
+
+1. Chen, T., Desmond, A. F., & Adamic, P. (2023). Generalized additive modelling of dependent frequency and severity distributions for aggregate claims. *Journal of Statistical and Econometric Methods, 12*(4).
+
+2. Duan, N., Manning, W. G., Morris, C. N., & Newhouse, J. P. (1983). A comparison of alternative models for the demand for medical care. *Journal of Business & Economic Statistics, 1*(2), 115–126.
+
+3. Hilbe, J. M. (2011). *Negative binomial regression* (2nd ed.). Cambridge University Press. https://doi.org/10.1017/CBO9780511973420
+
+4. Kurz, C. F. (2017). Tweedie distributions for fitting semicontinuous health care utilization cost data. *BMC Medical Research Methodology, 17*, Article 171. https://doi.org/10.1186/s12874-017-0445-y
+
+5. Smyth, G. K., & Jørgensen, B. (2002). Fitting Tweedie's compound Poisson model to insurance claims data: Dispersion modelling. *ASTIN Bulletin, 32*(1), 143–157. https://doi.org/10.2143/AST.32.1.1020
+
+6. Wood, S. N. (2017). *Generalized additive models: An introduction with R* (2nd ed.). Chapman and Hall/CRC. https://doi.org/10.1201/9781315370279
