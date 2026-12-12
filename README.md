@@ -4,59 +4,177 @@
 
 **Statistical analysis, predictive modelling and forecasting of insurance claims using R.**
 
-## 1. Project Overview
+## Project Overview
 
-This project investigates insurance claims data using statistical analysis and predictive modelling techniques in R.
+This project investigates a synthetic South African health insurance portfolio using exploratory data analysis and statistical modelling techniques in R.
 
-The analysis focuses on understanding the distribution of insurance charges, examining relationships between policyholder characteristics and insurance costs, investigating claim frequency, and developing statistical models to estimate insurance claim amounts.
+The study focuses on two key aspects of insurance claims experience: **claim frequency** and **aggregate claim costs**. The analysis begins by examining the distribution of claim counts and insurance charges, assessing the extent of zero claims, skewness and extreme observations, and exploring how policyholder characteristics relate to claims experience.
 
-The dataset contains policy-level information, including age, BMI, smoking status, province, insurance plan, number of children, exposure, claim count and insurance charges.
+For claim frequency, a Negative Binomial regression model is developed to account for overdispersion in the claim count data. Policy exposure is incorporated through an offset term to account for differences in the period each policy is exposed to the risk of generating claims.
 
-## 2. Research Questions
+For aggregate claim costs, a two-part modelling framework is investigated to account for the substantial proportion of policies with zero charges. The first component uses logistic regression to estimate the probability of a policy generating positive aggregate claims, while the second uses a Gamma regression model to estimate expected aggregate charges conditional on positive charges. The two components are combined to obtain the unconditional expected aggregate charges at policy level.
 
-The project aims to answer the following questions:
+Model development is supported by statistical diagnostics, model validation and predictive performance assessment. The project also discusses the assumptions, limitations and actuarial relevance of the modelling approaches.
 
-1. What are the general characteristics and distribution of insurance charges?
-2. How are age, BMI, smoking status, sex, province, insurance plan and number of children associated with insurance charges?
-3. Which policyholder characteristics are associated with differences in claim frequency?
-4. Does insurance exposure influence observed claim frequency?
-5. Can statistical models predict insurance charges using policyholder characteristics?
-6. Which statistical modelling approach provides the most reliable predictions?
+##  Research Questions
+1. What are the distributional characteristics of claim frequency and aggregate claim costs?
+2. Which policyholder characteristics are associated with claim frequency and aggregate claim costs?
+3. How well does Negative Binomial regression model claim frequency after accounting for exposure?
+4. How effectively can a two-part Tweedie GAM model aggregate claim costs?
 
-## 3. Statistical Methodology
+## Research Objectives
+1. Explore the distributions of claim counts and aggregate claim costs.
+2. Investigate the relationships between policyholder characteristics and claims experience.
+3. Develop and assess a Negative Binomial regression model for claim frequency, incorporating exposure as an offset.
+4. Develop and evaluate a two-part logistic–Gamma model for aggregate claim costs.
+5. Assess model adequacy and predictive performance using diagnostic tests and cross-validation.
+## Dataset Description and Data Source
 
-The analysis will employ the following statistical techniques:
+The project uses the **Health Insurance Actuarial Playground** dataset, a synthetic South African health insurance portfolio created by Sbusiso Mdingi and made available on Kaggle.
 
-- Exploratory Data Analysis (EDA)
-- Descriptive Statistics
-- Distribution and Outlier Analysis
-- Correlation Analysis
-- Hypothesis Testing
-- Analysis of Variance (ANOVA)
-- Poisson Regression
-- Negative Binomial Regression
-- Multiple Linear Regression
-- Generalised Linear Models (GLMs)
-- Model Diagnostics and Validation
-- Predictive Model Comparison
-
-## 4. Dataset Description
-
-The dataset contains the following variables:
+The dataset contains 100,000 policy-level observations and 11 columns. Each observation represents a principal policyholder and includes the following variables:
 
 | Variable | Description |
 |---|---|
-| `Policy_ID` | Unique policy identifier |
-| `Age` | Age of the policyholder |
-| `Sex` | Sex of the policyholder |
-| `BMI` | Body Mass Index |
-| `Smoker` | Smoking status |
-| `Province` | Policyholder's province |
-| `Plan` | Insurance plan type |
-| `Children` | Number of children/dependants |
-| `Exposure` | Insurance exposure |
-| `ClaimCount` | Number of claims recorded |
-| `Charges` | Insurance charges |
+| Policy_ID | Unique policy identifier |
+| Age | Policyholder's age |
+| Sex | Policyholder's sex |
+| BMI | Body Mass Index |
+| Smoker | Smoking status |
+| Province | South African province |
+| Plan | Insurance benefit plan |
+| Children | Number of dependent children |
+| Exposure | Policy exposure |
+| ClaimCount | Number of claims |
+| Charges | Total aggregate claim costs per policy, in South African rand |
+
+The dataset is synthetic and does not contain actual records from an insurance company. It is intended for learning, statistical modelling and testing insurance pricing techniques.
+
+**Data source:** [Health Insurance Actuarial Playground – Kaggle](https://www.kaggle.com/datasets/sbusisomdingiyaesbu/health-insurance-actuarial-playground)
+
+**Additional documentation:** [healthsim R package documentation](https://cran.r-project.org/web/packages/healthsim/refman/healthsim.html), which describes the data-generating process and the variables used in the portfolio simulation.
+
+## Data Quality Assessment
+
+The dataset contains 100,000 observations and 11 variables. Initial inspection was performed in R to assess its structure, completeness and consistency.
+
+The dataset contains no missing values across the 11 variables. No duplicate observations or repeated policy identifiers were found.
+
+The variables were imported with five character columns (`Policy_ID`, `Sex`, `Smoker`, `Province` and `Plan`) and six numeric columns. This structure is consistent with the distinction between policy identifiers, categorical characteristics and numerical measurements.
+
+A summary of the numerical variables showed:
+
+- **Age:** ranges from 18 to 85 years, with a mean of 45.94.
+- **BMI:** ranges from 16 to 50, with a mean of 27.69.
+- **Children:** ranges from 0 to 5, with a mean of 0.81.
+- **Exposure:** ranges from 0.1 to 1, with a mean of 0.91.
+- **ClaimCount:** ranges from 0 to 62, with a mean of 2.
+- **Charges:** ranges from 0 to R4,767,042, with a mean of R42,005.
+
+These initial checks indicate that the dataset is complete, with unique policy identifiers and no duplicated records. However, completeness does not necessarily imply that all observations are free from unusual or extreme values. The distributions and relationships between variables are investigated further during exploratory data analysis.
+
+## Preliminary Identification of Extreme Observations
+
+During the initial data investigation, two policies were flagged for having unusually large values in `Charges` and `ClaimCount`.
+
+- **Policy P0059437:** A 44-year-old male smoker from the Western Cape, enrolled in the Standard plan, with a BMI of 27.2 and two children. The policy recorded 5 claims and approximately R4,767,042 in aggregate charges.
+- **Policy P0094906:** An 85-year-old female non-smoker from Gauteng, enrolled in the Comprehensive plan, with a BMI of 30.1 and no children. The policy recorded 62 claims and approximately R998,573 in aggregate charges.
+
+These observations were flagged because their values were unusually high relative to the overall dataset. They were retained for analysis because their unusual values alone do not establish that they are erroneous. Their potential influence on the statistical analysis and model estimates was considered during subsequent modelling.
+
+## Exploratory Data Analysis
+
+### Claim Frequency Distribution
+<img width="1320" height="679" alt="image" src="https://github.com/user-attachments/assets/fb2f031d-2f1b-4bd8-8f42-0beaa9a753e3" />
+The histogram shows that claim counts are concentrated at relatively low values, with most policies recording only a small number of claims. The distribution is positively skewed (right-skewed), with a long upper tail extending towards higher claim counts.
+
+The boxplot further highlights the presence of unusually high claim counts. These extreme observations lie considerably above the central distribution and indicate substantial variation in the number of claims recorded across policies.
+
+Together, these plots suggest that claim frequency is not symmetrically distributed. The concentration of observations at lower counts, combined with the presence of high claim counts, provides an initial indication that a model capable of accommodating overdispersion may be appropriate.
+
+### Aggregate Claim Charges Distribution
+<img width="1335" height="683" alt="image" src="https://github.com/user-attachments/assets/b59736fb-74b8-4bc6-8973-a0ffd21bdd62" />
+The histogram of aggregate claim charges also shows a strongly right-skewed distribution. Most policies have relatively low aggregate charges, while a small number of policies have substantially higher costs, producing a long upper tail.
+
+An important feature of this distribution is the presence of zero charges. Approximately 37.38% of policies have zero aggregate charges, meaning that no positive claim costs were recorded for these policies during the observed exposure period.
+
+The boxplot reinforces the presence of extreme observations, with several policies recording charges substantially higher than the majority of the portfolio. These observations contribute to the long upper tail and indicate considerable variability in aggregate claim costs.
+
+The large proportion of zero charges and the strong right skewness are important considerations when selecting an appropriate modelling framework for aggregate claim costs.
+
+## Modelling Approach
+
+The distribution of claim counts suggests the need for a model that can accommodate overdispersion. Therefore, a **Negative Binomial regression model** will be investigated to model claim frequency, incorporating policy exposure through an offset.
+
+For aggregate claim costs, the substantial proportion of zero observations and the strong right skewness motivate the investigation of a **two-part Tweedie Generalized Additive Model (GAM)**. This framework will be assessed for its ability to account for the occurrence of positive claims and the variation in aggregate costs.
+
+## Mathematical Framework
+
+### 1. Claim Frequency: Negative Binomial Regression
+
+Let $Y_i$ represent the number of claims for policy $i$, and $E_i$ its exposure.
+
+The claim count is assumed to follow a Negative Binomial distribution:
+
+$$
+Y_i \sim NB(\mu_i, \theta)
+$$
+
+The expected claim count is modelled using a log link with an exposure offset:
+
+$$
+\log(\mu_i) = \log(E_i) + \eta_i
+$$
+
+where:
+
+$$
+\eta_i = \beta_0 + \sum_{j=1}^{p} \beta_j X_{ij}
+$$
+
+The conditional variance is:
+
+$$
+\text{Var}(Y_i) = \mu_i + \frac{\mu_i^2}{\theta}
+$$
+
+This allows the model to accommodate overdispersion, where the variance exceeds the mean.
+
+### 2. Aggregate Claim Costs: Two-Part Modelling Framework
+
+A two-part modelling framework is investigated to account for zero aggregate charges and the distribution of positive costs.
+
+**Part 1: Probability of Positive Charges**
+
+A logistic regression model estimates the probability of a policy recording positive aggregate charges:
+
+$$
+P(C_i > 0) = p_i
+$$
+
+$$
+\log\left(\frac{p_i}{1 - p_i}\right) = \alpha_0 + \sum_{j=1}^{p} \alpha_j X_{ij}
+$$
+
+**Part 2: Positive Aggregate Costs**
+
+A suitable positive-cost model is fitted using policies with positive charges only:
+
+$$
+E(C_i \mid C_i > 0) = m_i
+$$
+
+The model is selected based on distributional suitability, diagnostic results and predictive performance.
+
+**Combined Expected Aggregate Costs**
+
+The expected aggregate cost per policy is obtained by combining both components:
+
+$$
+E(C_i) = p_i m_i
+$$
+
+
 
 ## 5. Tools and Technologies
 
