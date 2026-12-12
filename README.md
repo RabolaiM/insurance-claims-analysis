@@ -1,8 +1,8 @@
 # insurance-claims-analysis
 
-# Insurance Claims Analysis and Predictive Modelling
+# Insurance Claims Analysis and Risk Modelling
 
-**Statistical analysis, predictive modelling and forecasting of insurance claims using R.**
+**Statistical modelling of claim frequency and aggregate insurance costs using R.**
 
 ## Project Overview
 
@@ -54,22 +54,47 @@ The dataset is synthetic and does not contain actual records from an insurance c
 
 **Additional documentation:** [healthsim R package documentation](https://cran.r-project.org/web/packages/healthsim/refman/healthsim.html), which describes the data-generating process and the variables used in the portfolio simulation.
 
+## Tools and Technologies
+
+The project was developed using the following tools and technologies:
+
+- **Programming Language:** R – used for data preparation, exploratory analysis, statistical modelling, diagnostics and predictive validation.
+- **Development Environment:** RStudio – used for writing and executing R scripts.
+- **Data Import:** `readr` – used to import the insurance dataset.
+- **Statistical Modelling:** `MASS` for Negative Binomial regression and `mgcv` for Generalized Additive Models (GAMs).
+- **Model Diagnostics and Visualisation:** `DHARMa` for simulation-based residual diagnostics and `mgcViz` for visualising and examining GAM model fits.
+- **Data Manipulation:** `dplyr` and `tidyr` – used for data transformation and organisation.
+- **Data Visualisation:** `ggplot2` and `patchwork` – used to create and combine statistical visualisations.
+- **Interactive Visualisation:** Tableau Public – used to develop an interactive dashboard for communicating portfolio insights.
+- **Version Control and Project Hosting:** Git and GitHub – used for version control and project sharing.
+  
 ## Data Quality Assessment
 
 The dataset contains 100,000 observations and 11 variables. Initial inspection was performed in R to assess its structure, completeness and consistency.
 
 The dataset contains no missing values across the 11 variables. No duplicate observations or repeated policy identifiers were found.
 
-The variables were imported with five character columns (`Policy_ID`, `Sex`, `Smoker`, `Province` and `Plan`) and six numeric columns. This structure is consistent with the distinction between policy identifiers, categorical characteristics and numerical measurements.
+The variables were imported with five character columns (Policy_ID, Sex, Smoker, Province and Plan) and six numeric columns. This structure is consistent with the distinction between policy identifiers, categorical characteristics and numerical measurements.
 
-A summary of the numerical variables showed:
+**Descriptive Statistics**
 
-- **Age:** ranges from 18 to 85 years, with a mean of 45.94.
-- **BMI:** ranges from 16 to 50, with a mean of 27.69.
-- **Children:** ranges from 0 to 5, with a mean of 0.81.
-- **Exposure:** ranges from 0.1 to 1, with a mean of 0.91.
-- **ClaimCount:** ranges from 0 to 62, with a mean of 2.
-- **Charges:** ranges from 0 to R4,767,042, with a mean of R42,005.
+The numerical descriptive statistics indicate that policyholders have a mean age of 45.94 years and a mean BMI of 27.69. ClaimCount has a mean of 2 and a median of 1, suggesting that the average may be influenced by policies with relatively high claim counts. Similarly, Charges has a mean of R42,005 compared with a median of R11,470, indicating substantial variation and a potentially right-skewed distribution. Exposure has a mean of 0.91, with most policyholders having an exposure of 1.
+
+The categorical distributions show that females account for 52.04% of policyholders, while smokers represent 21.52%. Gauteng has the largest geographical representation at 37.89%. Standard is the most common insurance plan, accounting for 47.72% of policyholders.
+
+The numerical variables also showed the following ranges:
+
+Age: 18 to 85 years.
+
+BMI: 16 to 50.
+
+Children: 0 to 5.
+
+Exposure: 0.1 to 1.
+
+ClaimCount: 0 to 62.
+
+Charges: R0 to R4,767,042.
 
 These initial checks indicate that the dataset is complete, with unique policy identifiers and no duplicated records. However, completeness does not necessarily imply that all observations are free from unusual or extreme values. The distributions and relationships between variables are investigated further during exploratory data analysis.
 
@@ -101,6 +126,22 @@ An important feature of this distribution is the presence of zero charges. Appro
 The boxplot reinforces the presence of extreme observations, with several policies recording charges substantially higher than the majority of the portfolio. These observations contribute to the long upper tail and indicate considerable variability in aggregate claim costs.
 
 The large proportion of zero charges and the strong right skewness are important considerations when selecting an appropriate modelling framework for aggregate claim costs.
+
+## Interactive Tableau Dashboard
+
+<img width="1329" height="586" alt="image" src="https://github.com/user-attachments/assets/fa9c4993-2d7c-4d79-b7e0-cb31667e84d4" />
+
+To complement the statistical analysis, I developed an interactive dashboard using Tableau to communicate key findings from the insurance claims dataset.
+
+The dashboard provides an overview of the insurance portfolio through:
+
+- **Key Performance Indicators (KPIs):** Total exposure, aggregate charges, claim frequency and pure premium.
+- **Geographical Risk Analysis:** A map showing the distribution of insurance exposure across provinces.
+- **Risk Matrix:** A comparison of claim frequency and claim severity across insurance plans.
+- **Demographic Analysis:** Comparison of pure premiums across age groups and sex.
+- **Plan Risk Analysis:** Comparison of insurance plans based on pure premium.
+
+The dashboard demonstrates how statistical analysis can be translated into visual insights to support insurance risk assessment and decision-making.
 
 ## Modelling Approach
 
@@ -158,278 +199,203 @@ $$
 
 **Part 2: Positive Aggregate Costs**
 
-A suitable positive-cost model is fitted using policies with positive charges only:
+A Tweedie Generalized Additive Model (GAM) is fitted to policies with positive aggregate charges to estimate expected costs.
+
+The conditional mean is specified using a log link:
 
 $$
-E(C_i \mid C_i > 0) = m_i
+\log(m_i) = \beta_0 + \sum_{j=1}^{p} f_j(X_{ij})
 $$
 
-The model is selected based on distributional suitability, diagnostic results and predictive performance.
+where $m_i = E(C_i \mid C_i > 0)$, and $f_j(\cdot)$ represents smooth functions that allow nonlinear relationships between explanatory variables and aggregate costs.
+
+The Tweedie variance function is:
+
+$$
+\mathrm{Var}(C_i \mid C_i > 0) = \phi m_i^q
+$$
+
+where $\phi$ is the dispersion parameter and $q$ is the Tweedie power parameter.
 
 **Combined Expected Aggregate Costs**
 
-The expected aggregate cost per policy is obtained by combining both components:
+The expected aggregate cost per policy is obtained by combining the probability of positive charges and the expected cost conditional on positive charges:
 
 $$
 E(C_i) = p_i m_i
 $$
 
+## Model Development
 
+### Negative Binomial 
 
-## 5. Tools and Technologies
+**Model Results**
 
-- **Programming Language:** R
-- **Development Environment:** RStudio
-- **Version Control:** Git and GitHub
-- **Statistical Analysis:** R statistical modelling packages
-- **Data Visualisation:** R visualisation packages
+The Negative Binomial regression model was fitted using 100,000 policy observations, incorporating exposure as an offset.
 
-## 6. Project Objectives
+The estimated dispersion parameter was 3.1993, allowing the model to account for overdispersion in claim frequency.
 
-The ultimate objective is to demonstrate the practical application of statistical methods to insurance data, identify meaningful patterns and relationships, evaluate predictive models, and communicate findings from an actuarial and risk analytics perspective.
-## 7. Descriptive Statistics
-The numerical descriptive statistics indicate that policyholders have a mean age of 45.94 years and a mean BMI of 27.69. ClaimCount has a mean of 2 and a median of 1, suggesting that the distribution may be influenced by policyholders with relatively high claim counts. Similarly, Charges has a mean of 42,005 compared with a median of 11,470, suggesting substantial variation in claim costs and a potentially right-skewed distribution. Exposure has a mean of 0.91, with most policyholders having an exposure of 1.
+The results indicate positive associations between claim frequency and age, BMI, smoking status and number of children. Male policyholders had lower estimated claim frequency than female policyholders, holding other variables constant.
 
-The categorical distributions show that females account for 52.04% of policyholders, while smokers represent 21.52%. Gauteng has the largest geographical representation at 37.89%. Standard is the most common insurance plan, accounting for 47.72% of policyholders.
+Differences in claim frequency were also observed across provinces and insurance plans. However, not all provincial effects were statistically significant at the 5% level.
 
-## 8.Preliminary observations: Extreme values
-**Two observations were identified during the initial data inspection:**
-- **1. Highest charges:** A 44-year-old male smoker from the Western Cape recorded approximately 4.77 million in charges, with five claims. One possible explanation is the type of insurance plan held, as differences in coverage and benefits may contribute to variations in total charges.
-- **2. Highest claim count:** An 85-year-old female non-smoker from Gauteng recorded 62 claims, with charges of approximately 998,573. Possible explanations could include age-related risk factors and accumulated claims over a longer insurance period. However, age alone does not establish policy duration, making the exposure variable important for further investigation.
+These results describe associations between policyholder characteristics and claim frequency within the simulated insurance portfolio.
 
-## 9. Understanding of insurance portfolio
-<img width="1329" height="586" alt="image" src="https://github.com/user-attachments/assets/fa9c4993-2d7c-4d79-b7e0-cb31667e84d4" />
-To complement the statistical analysis, I developed an interactive dashboard using Tableau to communicate key findings from the insurance claims dataset.
+**Diagnostics**
 
-The dashboard provides an overview of the insurance portfolio through:
+<img width="1336" height="667" alt="image" src="https://github.com/user-attachments/assets/51bbef6f-4640-4b05-be0c-53efbae18524" />
+The Negative Binomial model was assessed using simulation-based residual diagnostics in DHARMa.
 
-- **Key Performance Indicators (KPIs):** Total exposure, charges, claim frequency and pure premium.
-- **Geographical Risk Analysis:** A map showing the distribution of insurance exposure across provinces.
-- **Risk Matrix:** A comparison of claim frequency and claim severity across insurance plans.
-- **Demographic Analysis:** Comparison of pure premiums across age groups and sex.
-- **Plan Risk Analysis:** Comparison of insurance plans based on pure premium.
+The quantile residual plot shows that the observed residuals closely follow the expected 45-degree reference line, suggesting that the model captures the overall distribution of claim counts reasonably well. The residual distribution also appears approximately uniform, with no obvious systematic deviations.
 
-The dashboard demonstrates how statistical analysis can be translated into visual insights to support insurance risk assessment and decision-making.
-## Outlier Investigation: Sensitivity Analysis
-A sensitivity analysis was conducted to assess the influence of two previously flagged observations on the Pearson correlation between Charges and ClaimCount. The Pearson correlation using the complete dataset was 0.6041. After temporarily excluding the two flagged observations, the correlation increased to 0.6133. The difference of approximately 0.0092 indicates that the two observations have limited combined influence on the overall linear association between the variables. Based on these findings, both observations were retained for the subsequent analysis. No evidence currently establishes that these records are invalid or erroneous. Their retention also avoids unnecessarily excluding potentially genuine high-risk insurance outcomes.
+Overall, the diagnostic plots suggest that the Negative Binomial model provides a reasonable fit to the claim frequency data.
 
-Further model-specific influence diagnostics may be conducted during predictive modelling.
-## Fitted Models: Claim Frequency and Claim Amounts
+**Five-fold cross-validation**
 
-This stage of the analysis focuses on modelling insurance claim frequency and claim amounts using Generalised Linear Models (GLMs). Three model specifications were considered: Poisson regression, Negative Binomial regression and Gamma regression with a log link.
+<img width="552" height="348" alt="image" src="https://github.com/user-attachments/assets/e196ff00-0b35-4566-90e5-d73953e0cba9" />
 
-The models were fitted using the complete dataset. A sensitivity analysis was also conducted by excluding two previously flagged extreme observations to assess whether they materially influenced the estimated model coefficients.
+Five-fold cross-validation was performed to evaluate the predictive performance and consistency of the Negative Binomial model.
 
-### 1. Claim Frequency Modelling
+The model achieved an average RMSE of 2.16 and an average MAE of 1.34 across the five folds. The MAE remained almost identical across all folds, while RMSE showed a slightly higher value in the first fold before remaining relatively stable in the subsequent folds.
 
-Claim frequency was modelled using `ClaimCount` as the response variable. The explanatory variables included:
+The average bias was -0.0055, indicating that the model had very little systematic prediction error. Overall, the results suggest consistent predictive performance across the five validation folds.
 
-- Age
-- Sex
-- BMI
-- Smoking status
-- Province
-- Insurance plan
-- Number of children
+**Actual vs Predicted Claim Counts**
 
-An exposure offset was included to account for differences in policy exposure.
+<img width="557" height="346" alt="image" src="https://github.com/user-attachments/assets/548f5aaf-0a92-4086-ad59-9552ed2633a7" />
 
-**Poisson Regression**
+The actual versus predicted plot illustrates the relationship between observed claim counts and the values estimated by the Negative Binomial model.
 
-The Poisson model was fitted as the initial claim frequency model. Its Pearson dispersion statistic was approximately **1.638**, indicating overdispersion in the observed claim counts.
+Most observations are concentrated at relatively low claim counts. However, the model produces less extreme predictions for policies with particularly high observed claim frequencies. This is reflected by observations falling below the 45-degree reference line at higher claim counts, suggesting some underprediction of extreme claim frequencies.
 
-This suggests that the standard Poisson assumption of equal conditional mean and variance may not adequately represent the variability in the data.
+This indicates that while the model captures the general claim frequency patterns, its predictions are less accurate for policies with unusually high claim counts.
+### Probability of positive charges(logistic regression)
+**Model Results**
+A logistic regression model was fitted to estimate the probability of a policy recording positive aggregate charges. The response variable was defined as a binary indicator, distinguishing policies with positive charges from those with zero charges.
 
-**Negative Binomial Regression**
+The results indicate positive associations between the probability of positive charges and age, BMI, smoking status and number of children. Male policyholders had lower estimated odds of recording positive charges than female policyholders, holding other variables constant.
 
-A Negative Binomial model was subsequently fitted to account for the observed overdispersion.
+Differences were also observed across geographical regions and insurance plans. However, not all provincial effects were statistically significant at the 5% level.
 
-The estimated dispersion parameter (theta) was approximately **3.20**, supporting the use of a model that allows for additional variation in claim frequency.
+The model provides the first component of the two-part framework by estimating the probability of positive aggregate charges for each policy.
 
-The Negative Binomial model also achieved a lower AIC than the Poisson model, indicating a better relative fit among the two candidate frequency models.
+**Diagnostics**
+<img width="1304" height="594" alt="image" src="https://github.com/user-attachments/assets/4140ac3e-7d26-49b4-9464-22abe80d7d94" />
 
-| Frequency model | AIC |
-|---|---:|
-| Poisson | 332,526.3 |
-| Negative Binomial | 313,818.3 |
+The logistic regression model was assessed using simulation-based residual diagnostics in DHARMa. The quantile residual plot shows that the observed residuals closely follow the expected 45-degree reference line. The residuals also appear approximately uniformly distributed, suggesting no substantial departure from the expected residual distribution.
 
-Based on these initial results, the Negative Binomial model is the preferred candidate for modelling claim frequency.
+Overall, the diagnostic results indicate that the logistic regression model provides a reasonable fit to the data.
+### Tweedie Generalized Additive Model: Positive Aggregate Charges
 
-**Observed and fitted mean claim frequency**
+**Model Results**
+A Tweedie Generalized Additive Model (GAM) was fitted to the 62,622 policies with positive aggregate charges. The model uses a log link and incorporates smooth terms for Age, BMI and ClaimCount to allow for potentially nonlinear relationships with aggregate charges. The remaining explanatory variables were included as parametric terms.
 
-The observed mean claim count was approximately **2.0001**.
+The model explained approximately 38.8% of the deviance, with an adjusted R-squared of 0.354.
 
-The fitted mean claim counts were:
+All three smooth terms were statistically significant:
 
-- Poisson: 2.0001
-- Negative Binomial: 1.9946
+Age: The estimated relationship suggests a nonlinear association between age and positive aggregate charges.
 
-Both models reproduce the overall average claim frequency reasonably closely. However, matching the overall mean alone does not establish that a model adequately captures the full distribution of claim counts.
+BMI: The results indicate a nonlinear relationship between BMI and positive aggregate charges.
 
-### 2. Claim Amount Modelling
+ClaimCount: Claim count showed a particularly strong nonlinear association with positive aggregate charges.
 
-A Gamma GLM with a log link was fitted to investigate the relationship between insurance charges and the explanatory variables.
+Among the parametric terms, smoking status, insurance plan, sex and several provincial categories showed statistically significant associations with positive aggregate charges. The number of children was also statistically significant, with a negative estimated coefficient.
 
-The response variable was `Charges`, with `ClaimCount`, Age, Sex, BMI, Smoking status, Province, Insurance plan, Children and Exposure included as explanatory variables.
+The estimated Tweedie power parameter was 1.99, indicating that the fitted variance structure is close to that of a Gamma distribution.
 
-Since the Gamma distribution requires strictly positive response values, observations with zero charges were excluded from this model.
+These results describe the relationships captured by the fitted model. Its adequacy is assessed separately using residual diagnostics.
 
-Of the 100,000 observations:
+**Diagnostics**
 
-- Positive charges: 62,622
-- Zero charges: 37,378
+<img width="1281" height="563" alt="image" src="https://github.com/user-attachments/assets/36fb0bc6-c78c-4206-bbba-167afe56f48f" />
 
-Consequently, this model estimates relationships with claim amounts **conditional on positive charges**. It does not model the probability of a policyholder having zero charges.
+The Tweedie GAM was assessed using simulation-based residual diagnostics in DHARMa.
 
-The fitted Gamma model produced an AIC of approximately **1,488,349** and a dispersion parameter of approximately **1.519**.
+The QQ plot shows noticeable deviations from the expected 45-degree reference line. This is supported by the uniformity test, which indicates a significant departure from the expected uniform residual distribution (p < 0.001).
 
-The estimated coefficient for `ClaimCount` was approximately **0.2208**, indicating a positive association between claim frequency and expected charges, conditional on the other variables in the model.
+The dispersion test also identified significant underdispersion (dispersion = 0.917, p = 0.008), suggesting that the observed residual variability was lower than expected under the fitted model.
 
-The model also identified positive associations between charges and variables such as Age, BMI and Smoking status. These are model-based associations and should not be interpreted as causal effects.
+The residual-versus-predicted plot further reveals systematic patterns, indicating that the model does not adequately capture the distribution of positive aggregate charges.
 
-### 3. Sensitivity Analysis
+Overall, the diagnostic results suggest that the Tweedie GAM does not provide an adequate fit to the positive aggregate cost data.
 
-To investigate the influence of the two flagged observations, all three model specifications were refitted after excluding those records.
+### Combined model 
 
-The resulting coefficient estimates were very similar to those obtained from the complete dataset.
+<img width="1297" height="534" alt="image" src="https://github.com/user-attachments/assets/167b7755-e6b3-443b-9bdf-08664461ec68" />
 
-For example:
+The predictive performance of the two-part model was evaluated using five-fold cross-validation. In each iteration, 80% of the observations were used for model training, while the remaining 20% were used for validation. This process was repeated five times, with each observation appearing in the validation set once.
 
-| Model coefficient | Complete dataset | Sensitivity dataset |
-|---|---:|---:|
-| Poisson: Age | 0.025737 | 0.025687 |
-| Negative Binomial: Age | 0.024541 | 0.024520 |
-| Gamma: ClaimCount | 0.220819 | 0.220772 |
-| Gamma: Age | 0.009981 | 0.009970 |
+The first four folds produced relatively consistent results, with RMSE values ranging from approximately R55,164 to R72,029 and MAE values ranging from approximately R26,650 to R27,206. However, the fifth fold recorded a substantially higher RMSE of approximately R22.84 million and an MAE of approximately R188,577.
 
-These small differences suggest that the two flagged observations have limited influence on the estimated coefficients considered.
+The unusually large errors in the fifth fold were primarily associated with extreme prediction errors for high-cost policies. In particular, the model substantially overpredicted the aggregate charges of one policy, producing an estimated cost of approximately R3.23 billion against actual charges of approximately R998,573.
 
-The complete dataset was therefore retained as the primary dataset, while the reduced dataset was used for sensitivity analysis.
+These results indicate that although the model produced relatively consistent predictions across the first four folds, its performance was unstable when predicting certain extreme observations. Consequently, the overall cross-validation performance was heavily affected by the fifth fold.
 
-### 4. Initial Modelling Conclusions
+<img width="1305" height="529" alt="image" src="https://github.com/user-attachments/assets/63947875-861d-4e77-9a6a-3178c18d6c70" />
 
-The initial modelling results indicate that:
+The smooth term for ClaimCount shows a nonlinear relationship with positive aggregate charges. However, the estimated effect increases sharply towards the upper end of the claim count range. This behaviour occurs in a region with relatively few observations, resulting in greater uncertainty in the estimated smooth function.
 
-1. The Poisson model exhibits overdispersion, suggesting that its variance assumptions may be inadequate for the observed claim frequency.
-2. The Negative Binomial model provides a better initial fit than the Poisson model based on AIC.
-3. The Gamma GLM provides an initial framework for modelling positive insurance charges.
-4. Excluding the two flagged observations produces very similar coefficient estimates, supporting the decision to retain them in the primary analysis.
-### Frequency Model Diagnostics
-Simulation-based residual diagnostics were conducted using the DHARMa package to assess the distributional fit of the Poisson and Negative Binomial frequency models.
+The sharp increase has important implications for predictions from the model. Since a log link is used, large positive effects on the linear predictor scale translate into substantial increases in predicted aggregate charges. This was evident during cross-validation, where the model generated an extremely large prediction for a policy with 62 claims.
 
-#### Poisson model
+This suggests that the model is unstable in the upper tail of the claim count distribution and has difficulty producing reliable predictions for policies with unusually high claim frequencies.
 
-The Poisson model showed substantial evidence of inadequate distributional fit. The uniformity test was significant (p < 0.001), while the dispersion statistic was 2.3249 (p < 0.001), indicating considerable overdispersion. The outlier test also identified substantially more extreme residuals than expected (1,555 observed compared with approximately 200 expected).
+## Key Findings
 
-#### Negative Binomial model
+The analysis identified several important patterns in the synthetic health insurance portfolio.
 
-The Negative Binomial model showed a considerable improvement. Its residual uniformity test was not significant (p = 0.6024), suggesting no detectable departure from the expected uniform residual distribution. The dispersion statistic decreased to 1.0355, although the test remained statistically significant (p = 0.002). The outlier test identified 241 extreme residuals compared with approximately 200 expected (p = 0.0046).
+### Claim Frequency
 
-#### Interpretation
+The Negative Binomial regression model provided a suitable approach for modelling claim frequency while accounting for overdispersion. The results showed positive associations between claim frequency and age, BMI, smoking status and number of children. The model also identified differences in claim frequency across insurance plans and geographical regions.
 
-The findings support the Negative Binomial distribution over the Poisson distribution for modelling claim frequency. Although the Negative Binomial model substantially reduced the dispersion and number of extreme residuals, some evidence of residual lack of fit remained.
+Simulation-based residual diagnostics suggested a reasonable overall fit. Five-fold cross-validation produced relatively consistent predictive errors, with an average RMSE of approximately 2.16 claims and an MAE of approximately 1.34 claims.
 
-The outlier test used DHARMa's default binomial approach. Its results should therefore be interpreted cautiously for integer-valued count data.
-#### Poisson diagnostics
-<img width="978" height="596" alt="image" src="https://github.com/user-attachments/assets/546abe5c-f4f6-46e3-9a4e-4ce8680ec38b" />
-The diagnostic plots reveal substantial departures from the expected residual behaviour, supporting the evidence of overdispersion identified during initial model assessment.
+### Probability of Positive Aggregate Charges
 
-#### Negative Binomial diagnostics
-<img width="979" height="598" alt="image" src="https://github.com/user-attachments/assets/de20f19b-371f-442e-9dcc-e145b02e5d91" />
-The Negative Binomial model demonstrates improved residual behaviour compared with Poisson, although some evidence of residual dispersion and extreme observations remains.
+The logistic regression model identified several policyholder characteristics associated with the probability of recording positive aggregate charges. Age, BMI, smoking status and number of children were positively associated with the odds of positive charges, while male policyholders had lower estimated odds than female policyholders, holding other variables constant.
 
-#### Gamma Diagnostics
-<img width="1010" height="595" alt="image" src="https://github.com/user-attachments/assets/1d2a45b7-31ca-4698-8a75-3ed38c4b1c8a" />
-The DHARMa diagnostic plots revealed substantial departures from the expected residual behaviour. The Q-Q plot showed a pronounced deviation from the expected 45-degree reference line, particularly across the middle portion of the residual distribution. The residual-versus-predicted plot also displayed a systematic pattern rather than the expected random scatter.
+The diagnostic assessment suggested that the logistic component provided a reasonable fit to the binary response.
 
-These patterns suggest that the Gamma model does not adequately capture the distributional characteristics of positive policyholder charges. Consequently, its current specification requires further investigation before it can be considered suitable for predictive use.
+### Positive Aggregate Costs
 
-#### Investigating Nonlinear Relationships
-<img width="1009" height="589" alt="image" src="https://github.com/user-attachments/assets/366a7741-3ea7-47b6-b86b-c8ffa356c710" />
-Exploratory plots of Charges against Age, BMI and ClaimCount revealed a strong concentration of observations at lower charge values, with a smaller number of observations extending considerably higher.
+The Tweedie GAM identified nonlinear relationships between positive aggregate charges and age, BMI and claim count. However, simulation-based diagnostics revealed departures from the expected residual distribution, indicating limitations in the model's ability to capture the positive-cost data.
 
-The plots highlighted the highly skewed nature of policyholder charges and suggested that simple linear relationships may not adequately capture the underlying patterns.
+Five-fold cross-validation further exposed instability in the upper tail, particularly in the fifth fold, where an extremely large prediction substantially increased the prediction errors.
 
-These observations motivated further investigation using Generalized Additive Models (GAMs), which allow nonlinear effects of continuous predictors to be modelled through smooth functions.
+Overall, the analysis demonstrates the importance of considering distributional characteristics, model diagnostics and out-of-sample predictive performance when developing insurance claims models.
 
-The GAM approach will be evaluated to determine whether greater flexibility improves model fit and predictive performance.
+## Research Questions: Summary of Findings
 
-#### Investigation of Influential Observations
-<img width="1016" height="605" alt="image" src="https://github.com/user-attachments/assets/8db79274-2f3c-419d-afac-51083ad25fbb" />
-The plot shows the deviance residuals of the ten most influential observations identified using Cook's distance in the Gamma GLM. All ten observations have large positive deviance residuals, indicating that the model substantially underpredicts their observed charges.
+The findings of the analysis are evaluated against the research questions established at the beginning of the project.
 
-This suggests that the Gamma GLM struggles to adequately capture certain high-cost policyholders and may not fully represent the upper-tail behaviour of the charges distribution. Although these observations contribute to the model's lack of fit, they were retained because there was insufficient evidence to classify them as erroneous data points.
+**1. What are the distributional characteristics of claim frequency and aggregate claim costs?**
 
-Alternative approaches were also investigated, including lognormal regression on positive charges and a Tweedie Generalized Additive Model (GAM) fitted to the full dataset. However, these models also exhibited unsatisfactory residual diagnostic patterns, suggesting that the challenges extend beyond the choice of a single response distribution.
+**Answered.** Exploratory data analysis identified positively skewed claim counts and strongly right-skewed aggregate charges. The analysis also identified a substantial proportion of policies with zero aggregate charges and unusually high observations in both distributions.
 
-**Conclusion:** The results indicate that modelling policyholder charges is more challenging than modelling claim frequency. Further investigation is required into the underlying data structure, predictor relationships and distributional assumptions before selecting an appropriate final model.
-### Boxplot Analysis and Motivation for Two-Part Modelling
-<img width="984" height="552" alt="image" src="https://github.com/user-attachments/assets/f4a0e39d-6fee-4200-80b5-9fe75e550f71" />
+**2. Which policyholder characteristics are associated with claim frequency and aggregate claim costs?**
 
-**What we did**
+**Partially answered.** The Negative Binomial and logistic regression models identified several characteristics associated with claim frequency and the probability of positive aggregate charges. The Tweedie GAM also identified nonlinear relationships between policyholder characteristics and positive aggregate costs. However, limitations in the positive-cost model mean that these relationships should be interpreted cautiously.
 
-A boxplot was used to examine the distribution of policyholder charges and identify observations that were unusually large relative to the central distribution. The plot provided a visual summary of the median, interquartile range, upper whisker and potential extreme observations.
+**3. How well does Negative Binomial regression model claim frequency after accounting for exposure?**
 
-**What we learned**
+**Answered.** The Negative Binomial model accommodated overdispersion and showed reasonable residual diagnostics. Five-fold cross-validation produced relatively consistent predictive performance, with an average RMSE of approximately 2.16 claims and an MAE of approximately 1.34 claims.
 
-The boxplot highlighted the substantial right-skewness of the Charges variable. Most observations were concentrated within a comparatively lower range, while a smaller number of policyholders had considerably higher charges.
+**4. How effectively can a two-part modelling framework estimate aggregate claim costs?**
 
-These observations were consistent with our earlier exploratory analysis and influential-observation investigation. In particular, the Gamma regression analysis identified a small number of high-charge observations with relatively large Cook's distances and positive deviance residuals, indicating that the model substantially underpredicted their charges.
+**Partially answered.** The two-part framework was implemented by combining a logistic regression model for the probability of positive charges with a Tweedie GAM for positive aggregate costs. However, diagnostic departures in the Tweedie GAM and unstable predictions in the fifth validation fold indicate that the framework requires further refinement before its predictive reliability can be established.
 
-Importantly, observations beyond the boxplot whiskers are not necessarily data errors. They may represent genuine high-cost policyholders and should not be removed without supporting evidence.
+Overall, the research questions were addressed to varying degrees. The analysis produced a reasonably supported claim frequency model, while the aggregate cost modelling highlighted challenges that require further investigation.
 
-**Motivation for Two-Part Modelling**
+## Limitations and Further Work
 
-Further examination of the Charges variable revealed that approximately 37.38% of policyholders had zero charges, while the remaining 62.62% had positive charges.
+This project has several limitations that should be considered when interpreting the findings:
 
-This presented an additional modelling challenge because the Gamma distribution is defined for strictly positive response values and cannot directly accommodate zero observations.
+- **Synthetic data:** The dataset may not fully represent the complexity of real-world insurance claims experience.
+- **Exposure assumption:** Exposure was assumed to represent the proportion of the observation period during which a policy was at risk. Its exact meaning in the dataset could not be independently established.
+- **Extreme observations:** Unusually high claim counts and aggregate charges presented challenges for model estimation and prediction.
+- **Positive-cost model:** The Tweedie GAM showed departures from the expected residual distribution and unstable predictions for certain high-cost policies.
+- **Predictive performance:** The two-part model produced inconsistent results across the five validation folds, indicating that further refinement is needed.
 
-Rather than excluding all zero-charge observations and relying exclusively on a model for positive charges, we decided to consider a two-part modelling approach.
+### Further Work
 
-The approach separates the modelling problem into two components:
-
-1. **Probability of positive charges:** A logistic regression model is used to estimate the probability that a policyholder has positive charges, based on their characteristics.
-2. **Amount of positive charges:** A Gamma GLM with a log link is used to model the expected amount of charges, conditional on charges being positive.
-
-Combining these two components allows us to estimate expected charges across the entire policyholder population while accounting for both zero and positive observations.
-
-This approach also recognises that the factors associated with whether a policyholder incurs positive charges may differ from those associated with the amount of charges incurred.
-
-#### Probability of positive charges diagnostics
-<img width="969" height="561" alt="image" src="https://github.com/user-attachments/assets/31da3b8c-2509-4eea-9bd3-7b7961a5ae96" />
-The logistic regression model was evaluated using simulation-based residual diagnostics with 500 simulations in DHARMa. The uniformity, dispersion and outlier tests returned p-values above 0.05, indicating no statistically significant evidence of non-uniformity, overdispersion or an excess of outliers. These results suggest that the model provides an acceptable fit in terms of the diagnostic properties examined, although further evaluation of predictive performance and calibration is still necessary.
-
-#### Probability of Amount of positive charges
-<img width="990" height="550" alt="image" src="https://github.com/user-attachments/assets/f6400a3a-2fa8-4ed5-b695-7379d07e0fd7" />
-
-The DHARMa diagnostic plots show some deviations from the expected residual behaviour, although these departures are not particularly pronounced. The QQ plot displays relatively small deviations around the middle of the distribution, while the residual-versus-predicted plot exhibits a noticeable mountain-shaped pattern, with deviations of approximately 0.125. This suggests that some systematic structure remains unexplained by the Gamma model. Although the model captures certain aspects of the positive-charge distribution, its diagnostic results indicate that further improvements may be necessary.
-
-<img width="989" height="565" alt="image" src="https://github.com/user-attachments/assets/2976a4f3-7724-4e6f-b9c1-487eb78cee4b" />
-
-**Further Research**
-
-Although the two-part approach addresses the presence of zero observations, the substantial right-skewness and exceptionally large charges remain important considerations.
-
-The upper tail of the Charges distribution may require further investigation using specialised extreme value distributions, such as the Generalised Pareto Distribution (GPD).
-
-However, a detailed extreme value analysis is reserved for future research. The current project focuses on developing and evaluating the two components of the charge-modelling framework.
-
-### 5. Limitations and Further Work
-
-These results represent an initial modelling stage. Further investigation is required before drawing final conclusions about model adequacy and predictive performance.
-
-The next steps include:
-
-- Residual analysis and model diagnostics.
-- Assessing the distributional fit of the frequency models.
-- Evaluating Gamma model assumptions and residual dispersion.
-- Investigating the large proportion of policies with zero charges, potentially using a two-part modelling approach.
-- Comparing predictive performance using an appropriate validation dataset.
-
-**Note:** The exposure offset assumes that `Exposure` represents an appropriate measure of time at risk. This assumption should be verified against the dataset documentation.
-:::
-## 10. Project Status
-
-**Status:** In Development
-
-Further analysis, statistical modelling and predictive evaluation will be documented as the project progresses.
+Future work could investigate alternative severity distributions, improved treatment of extreme claims, alternative smooth specifications and additional predictive modelling approaches. Validation using real insurance portfolio data would also help assess the practical applicability of the findings.
