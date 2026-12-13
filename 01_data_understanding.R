@@ -1,5 +1,0 @@
-dir.create("data")
-dir.create("R")
-dir.create("analysis")
-dir.create("outputs")
-dir.create("reports")
