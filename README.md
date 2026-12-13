@@ -425,3 +425,11 @@ Future work could investigate alternative severity distributions, improved treat
 5. Smyth, G. K., & Jørgensen, B. (2002). Fitting Tweedie's compound Poisson model to insurance claims data: Dispersion modelling. *ASTIN Bulletin, 32*(1), 143–157. https://doi.org/10.2143/AST.32.1.1020
 
 6. Wood, S. N. (2017). *Generalized additive models: An introduction with R* (2nd ed.). Chapman and Hall/CRC. https://doi.org/10.1201/9781315370279
+
+## Acknowledgement of AI-Assisted Tools
+
+ChatGPT and Google Gemini were used as learning and support tools during the development of this project. They assisted with understanding statistical concepts, exploring modelling approaches, troubleshooting R code and clarifying technical questions.
+
+The data analysis, evaluation of model outputs, interpretation of statistical results and conclusions presented in this project were carried out by me. I reviewed and assessed the suggestions provided by these tools and took responsibility for the analytical decisions and final findings.
+
+These tools were used to support my learning and problem-solving process, rather than replace my understanding of the statistical methods applied.
